@@ -72,6 +72,13 @@
       (subs path (count prefix))
       path)))
 
+(defn source-files
+  "Files under `root` that `keep?` accepts, as `(keep? root file)`, by path."
+  [root keep?]
+  (->> (file-seq root)
+       (filter #(keep? root %))
+       (sort-by #(.getPath %))))
+
 (defn file-base
   "Last path segment of `file`, or nil."
   [file]

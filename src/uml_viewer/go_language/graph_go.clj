@@ -31,9 +31,7 @@
   (boolean (re-find #"(?m)^//\s*(?:go:build|\+build)\s+ignore\b" source)))
 
 (defn- go-files [root]
-  (->> (file-seq root)
-       (filter #(go-source? root %))
-       (sort-by #(.getPath %))))
+  (graph/source-files root go-source?))
 
 (defn- module-of
   "`[module-path module-dir]` of the nearest go.mod at or above `dir`."

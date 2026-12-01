@@ -42,25 +42,7 @@
                       (sort-by #(.getName %)))]
     (cons f (remove #(= (.getName %) (.getName f)) siblings))))
 
-(defn- declaring-file [ident path]
-  (some (fn [f]
-          (when (member-start (slurp f) (:ns ident) (:name ident))
-            (str/replace (.getPath f) #"\\" "/")))
-        (package-files path)))
-
 (def impl
-  (reify source/LanguageSource
-    (locate [_ ident]
-      (when-let [path (source/existing-file ident)]
-        (if (seq (str (:name ident)))
-          (declaring-file ident path)
-          path)))
-    (extract [_ text ident]
-      (when-let [start (member-start text (:ns ident) (:name ident))]
-        (source/declaration-line text start)))
-    (start-line [_ text ident]
-      (when-let [start (member-start text (:ns ident) (:name ident))]
-        (source/line-number text start)))
-    (title [_ ident] (source/file-title ident))))
+  (source/start-source #(member-start %1 (:ns %2) (:name %2)) package-files))
 
 (source/register! :go impl)

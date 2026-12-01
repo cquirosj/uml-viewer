@@ -83,6 +83,31 @@
      (start-line [_ text ident] (member-line-of text (:name ident) fmts))
      (title [_ ident] (file-title ident)))))
 
+(defn- first-declaring [start-of ident files]
+  (some (fn [f]
+          (when (start-of (slurp f) ident)
+            (str/replace (.getPath (io/file f)) #"\\" "/")))
+        files))
+
+(defn start-source
+  "LanguageSource for a language whose member can sit in any of several files.
+  `start-of` is `(fn [text ident] index-or-nil)`. `files-of` is
+  `(fn [path] files)`, the file at `path` first."
+  [start-of files-of]
+  (reify LanguageSource
+    (locate [_ ident]
+      (when-let [path (existing-file ident)]
+        (if (seq (str (:name ident)))
+          (first-declaring start-of ident (files-of path))
+          path)))
+    (extract [_ text ident]
+      (when-let [start (start-of text ident)]
+        (declaration-line text start)))
+    (start-line [_ text ident]
+      (when-let [start (start-of text ident)]
+        (line-number text start)))
+    (title [_ ident] (file-title ident))))
+
 (defn- from-impl [impl ident lang]
   (when impl
     (when-let [path (locate impl ident)]
