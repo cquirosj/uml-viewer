@@ -305,6 +305,20 @@ repo with Go under the root and Babashka scripts under `bb`:
  :hierarchical true}
 ```
 
+A C# solution sets `:lang :csharp`, points `:src` at the directory that
+holds the projects, and uses the root namespace as `:prefix`, so
+`Acme.Domain.Billing.Invoice` becomes `:Domain.Billing.Invoice`:
+
+```edn
+{:title "Acme"
+ :lang :csharp
+ :src "src"
+ :prefix "Acme"
+ :foreign [System Microsoft]
+ :hierarchical true
+ :out "acme.edn"}
+```
+
 | Key | Role |
 |-----|------|
 | `:prefix` | Strip this from each ns; remaining dots are the tree |
@@ -564,12 +578,44 @@ embeds a project interface is `:inheritance`. Interfaces are
 `:stereotype :interface`. Exported package functions, exported methods,
 and interface methods are `:ops`.
 
+**C#** (`uml-viewer.csharp-language.graph-csharp`, reading each file
+with `uml-viewer.csharp-language.read-csharp`) emits one class per
+namespace that declares types, and one per type: class, interface,
+struct, record, or enum, nested types included. A type's `:ns` is
+`Namespace.Type` (`Namespace.Outer.Inner` for a nested type), which is
+what crapper and mutator write, so `.metrics` snapshots join by `:ns`.
+A namespace class's `:ns` is the namespace. Block and file-scoped
+namespaces both count. A type outside any namespace is its own `:ns`.
+When the namespace does not start with the scan's prefix (a `:sources`
+entry with its own `:prefix`), the id is that prefix joined to the
+namespace, and `:ns` stays the C# name. A partial type declared in
+several files is one class; its `:file` is the file named after the
+type. It skips `bin`, `obj`, `Migrations`, `TestResults`, `packages`,
+hidden directories, test projects (a directory with a dotted part ending
+in `Tests`, `Test`, `Specs`, or `Spec`, such as `Acme.Domain.Tests`, or
+named `test`/`tests`), files named `*Tests.cs`, and generated files
+(`*.g.cs`, `*.Designer.cs`, `*AssemblyInfo.cs`). Each `using` of a
+namespace (plain, alias, or static, at file or namespace-block level) is
+a `:dependency` of the namespace class; a using outside the project is
+foreign. `global using` is used to resolve names but adds no edge. A
+base that resolves to a project interface is `:implements`; to a project
+class, record, or struct, `:inheritance`; an interface's base interface
+is `:inheritance`. Bases outside the project add no edge. A type depends
+on every project type its own text names (fields, signatures, bodies),
+resolved the way C# does: nested types, then the enclosing namespaces,
+then aliases and usings. A nested type's text is its own, not its
+outer type's. Interfaces are `:stereotype :interface`. Public members
+that hold code are `:ops`: methods, expression-bodied or accessor-bodied
+properties, not constructors, operators, events, or auto-properties
+(`{ get; set; }` has no code to score). Every member of an interface is
+an op.
+
 `merge-scans` links a TypeScript `invoke("read_text")` to the Rust class
 that owns `#[tauri::command] fn read_text`, as a `:dependency`. Two
 project classes with the same id are an error. When a dependency and an
 `:implements` edge join the same pair, the IR keeps `:implements`.
 
-CRAP and mutation for TypeScript, Rust, Python, and Go come from
+CRAP and mutation for TypeScript, Rust, Python, Go, and C# come from
 separate tools ([crapper](https://github.com/unclebob/crapper) and
 [mutator](https://github.com/unclebob/mutator)). The overlay joins a snapshot to the class whose `:ns` equals that
 namespace. Otherwise the class id owns that name (`bookwriter.model`
@@ -708,7 +754,12 @@ exported declaration, the `fn`, or the `def`. **Go**
 in the directory of `:file`, because a Go package spans files. On a type
 class it prefers the method with that receiver (`func (c *Cart) Total`),
 then the method in that interface, then a `func`, a `type`, or any
-method of that name. The class card passes
+method of that name. **C#** (`uml-viewer.csharp-language.source-csharp`)
+finds the member inside the type named by `:ns`, ignoring nested types,
+comments, strings, and calls (`return Total();` is not the declaration
+of `Total`). When the type in `:file` does not declare it, the other
+`.cs` files in that directory are tried, because a partial type spans
+files. The class card passes
 `:lang` and `:file` from the class. A class with no `:lang` still uses
 the Clojure extractor that Main passes in. The protocol is the seam; do
 not special-case languages in the class card.
