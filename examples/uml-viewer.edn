@@ -12,6 +12,7 @@
   [:main.uml-viewer :typescript-language.source-typescript] :association,
   [:main.ir-generator :go-language.graph-go] :association,
   [:main :python-language] :association,
+  [:main.uml-viewer :csharp-language.source-csharp] :association,
   [:engine.compose :engine.layout] :association,
   [:engine.compose :engine.route] :association,
   [:main.ir-generator :rust-language.graph-rust] :association,
@@ -22,11 +23,13 @@
   [:main.uml-viewer :clojure-language.source-clojure] :association,
   [:main :clojure-language] :association,
   [:main.ir-generator :application.ir-generator] :association,
+  [:main.ir-generator :csharp-language.graph-csharp] :association,
   [:main.uml-viewer :python-language.source-python] :association,
   [:main :adapters] :association,
   [:main :rust-language] :association,
   [:main.ir-generator :python-language.graph-python] :association,
-  [:main :typescript-language] :association},
+  [:main :typescript-language] :association,
+  [:main :csharp-language] :association},
  :omit-edges [],
  :levels
  [[:domain
@@ -36,7 +39,8 @@
    :typescript-language
    :rust-language
    :python-language
-   :go-language]
+   :go-language
+   :csharp-language]
   [:engine]
   [:application]
   [:adapters]
@@ -54,15 +58,19 @@
   :rust-language
   :python-language
   :go-language
+  :csharp-language
   :domain],
  :omit [],
  :edges
  [{:from :main.uml-viewer, :to :adapters.core, :kind :dependency}
+  {:from :csharp-language.graph-csharp, :to :graph, :kind :implements}
   {:from :engine.route, :to :engine.curve, :kind :dependency}
   {:from :typescript-language.source-typescript, :to :source, :kind :dependency}
+  {:from :csharp-language.read-csharp, :to :graph, :kind :dependency}
   {:from :main.ir-generator,
    :to :typescript-language.graph-typescript,
    :kind :dependency}
+  {:from :csharp-language.source-csharp, :to :graph, :kind :dependency}
   {:from :clojure-language.source-clojure, :to :source, :kind :implements}
   {:from :adapters.draw, :to :application.document, :kind :dependency}
   {:from :rust-language.source-rust, :to :source, :kind :dependency}
@@ -82,6 +90,9 @@
   {:from :application.document, :to :engine.compose, :kind :dependency}
   {:from :application.overlay, :to :domain.config, :kind :dependency}
   {:from :main.uml-viewer, :to :typescript-language.source-typescript, :kind :dependency}
+  {:from :csharp-language.graph-csharp,
+   :to :csharp-language.read-csharp,
+   :kind :dependency}
   {:from :application.document, :to :domain.ir, :kind :dependency}
   {:from :adapters.draw, :to :application.detail, :kind :dependency}
   {:from :adapters.draw, :to :quil, :kind :dependency}
@@ -89,11 +100,15 @@
   {:from :main.ir-generator, :to :go-language.graph-go, :kind :dependency}
   {:from :go-language.source-go, :to :source, :kind :dependency}
   {:from :adapters.draw, :to :engine.curve, :kind :dependency}
+  {:from :csharp-language.source-csharp,
+   :to :csharp-language.read-csharp,
+   :kind :dependency}
   {:from :application.events, :to :application.detail, :kind :dependency}
   {:from :adapters.source-window, :to :source, :kind :dependency}
   {:from :domain.hierarchy, :to :domain.config, :kind :dependency}
   {:from :application.ir-generator, :to :domain.policy, :kind :dependency}
   {:from :application.events, :to :application.document, :kind :dependency}
+  {:from :main.uml-viewer, :to :csharp-language.source-csharp, :kind :dependency}
   {:from :adapters.draw, :to :engine.hit, :kind :dependency}
   {:from :clojure-language.graph-clojure, :to :graph, :kind :implements}
   {:from :adapters.draw, :to :domain.geom, :kind :dependency}
@@ -130,7 +145,9 @@
   {:from :adapters.draw, :to :engine.layout, :kind :dependency}
   {:from :adapters.sketch, :to :engine.hit, :kind :dependency}
   {:from :application.overlay, :to :domain.ir, :kind :dependency}
+  {:from :csharp-language.source-csharp, :to :source, :kind :dependency}
   {:from :main.ir-generator, :to :application.ir-generator, :kind :dependency}
+  {:from :main.ir-generator, :to :csharp-language.graph-csharp, :kind :dependency}
   {:from :adapters.sketch, :to :domain.policy, :kind :dependency}
   {:from :main.uml-viewer, :to :python-language.source-python, :kind :dependency}
   {:from :application.detail, :to :graph, :kind :dependency}
@@ -226,6 +243,27 @@
    :level 0,
    :lang :clojure,
    :id :clojure-language.source-clojure}
+  {:stereotype nil,
+   :ns "uml-viewer.csharp-language.graph-csharp",
+   :name "GraphCsharp",
+   :file "src/uml_viewer/csharp_language/graph_csharp.clj",
+   :level 0,
+   :lang :clojure,
+   :id :csharp-language.graph-csharp}
+  {:stereotype nil,
+   :ns "uml-viewer.csharp-language.read-csharp",
+   :name "ReadCsharp",
+   :file "src/uml_viewer/csharp_language/read_csharp.clj",
+   :level 0,
+   :lang :clojure,
+   :id :csharp-language.read-csharp}
+  {:stereotype nil,
+   :ns "uml-viewer.csharp-language.source-csharp",
+   :name "SourceCsharp",
+   :file "src/uml_viewer/csharp_language/source_csharp.clj",
+   :level 0,
+   :lang :clojure,
+   :id :csharp-language.source-csharp}
   {:stereotype nil,
    :ns "uml-viewer.domain.config",
    :name "Config",

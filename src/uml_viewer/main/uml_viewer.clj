@@ -1,6 +1,7 @@
 (ns uml-viewer.main.uml-viewer
   (:require [uml-viewer.adapters.core :as core]
             [uml-viewer.clojure-language.source-clojure :as clj-source]
+            [uml-viewer.csharp-language.source-csharp]
             [uml-viewer.domain.log :as log]
             [uml-viewer.go-language.source-go]
             [uml-viewer.python-language.source-python]

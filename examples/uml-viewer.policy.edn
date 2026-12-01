@@ -6,9 +6,10 @@
  :hierarchical true
  :foreign [quil javax.swing]
  :order [main adapters application engine source graph
-         clojure-language typescript-language rust-language python-language go-language domain]
+         clojure-language typescript-language rust-language python-language go-language
+         csharp-language domain]
  :levels [[domain source graph clojure-language typescript-language rust-language python-language
-           go-language]
+           go-language csharp-language]
           [engine]
           [application]
           [adapters]
@@ -24,6 +25,7 @@
               [:main :rust-language] :association
               [:main :python-language] :association
               [:main :go-language] :association
+              [:main :csharp-language] :association
               [:main :application] :association
               [:main.uml-viewer :adapters.core] :association
               [:main.uml-viewer :clojure-language.source-clojure] :association
@@ -31,9 +33,11 @@
               [:main.uml-viewer :rust-language.source-rust] :association
               [:main.uml-viewer :python-language.source-python] :association
               [:main.uml-viewer :go-language.source-go] :association
+              [:main.uml-viewer :csharp-language.source-csharp] :association
               [:main.ir-generator :application.ir-generator] :association
               [:main.ir-generator :clojure-language.graph-clojure] :association
               [:main.ir-generator :typescript-language.graph-typescript] :association
               [:main.ir-generator :rust-language.graph-rust] :association
               [:main.ir-generator :python-language.graph-python] :association
-              [:main.ir-generator :go-language.graph-go] :association}}
+              [:main.ir-generator :go-language.graph-go] :association
+              [:main.ir-generator :csharp-language.graph-csharp] :association}}
